@@ -4,8 +4,8 @@ services:
     container_name: kafka
     hostname: kafka
     ports:
-      - "9092:9092"
-      - "29092:29092"
+      - "127.0.0.1:9092:9092"
+      - "127.0.0.1:29092:29092"
     environment:
       KAFKA_NODE_ID: 1
       KAFKA_PROCESS_ROLES: broker,controller
@@ -36,11 +36,11 @@ services:
     container_name: minio
     hostname: minio
     ports:
-      - "9000:9000"
-      - "9001:9001"
+      - "127.0.0.1:9000:9000"
+      - "127.0.0.1:9001:9001"
     environment:
-      MINIO_ROOT_USER: minioadmin
-      MINIO_ROOT_PASSWORD: minioadmin
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD}
     command: server /data --console-address ":9001"
     volumes:
       - minio_data:/data
@@ -49,11 +49,14 @@ services:
     image: fastfood-bigdata-jupyter:latest
     depends_on:
       - minio
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD}
     entrypoint: ["/bin/sh", "-c"]
     command:
       - |
         sleep 4
-        python3 -c 'import boto3; s3=boto3.client("s3", endpoint_url="http://minio:9000", aws_access_key_id="minioadmin", aws_secret_access_key="minioadmin"); s3.create_bucket(Bucket="lake") if "lake" not in [b["Name"] for b in s3.list_buckets()["Buckets"]] else None; print("Bucket lake pret")'
+        python3 -c 'import os, boto3; s3=boto3.client("s3", endpoint_url="http://minio:9000", aws_access_key_id=os.environ["MINIO_ROOT_USER"], aws_secret_access_key=os.environ["MINIO_ROOT_PASSWORD"]); s3.create_bucket(Bucket="lake") if "lake" not in [b["Name"] for b in s3.list_buckets()["Buckets"]] else None; print("Bucket lake ready")'
 
   spark-master:
     build:
@@ -62,8 +65,8 @@ services:
     container_name: spark-master
     hostname: spark-master
     ports:
-      - "8080:8080"
-      - "7077:7077"
+      - "127.0.0.1:8080:8080"
+      - "127.0.0.1:7077:7077"
     command: /opt/spark/bin/spark-class org.apache.spark.deploy.master.Master
     volumes:
       - ./src:/workspace/src
@@ -103,6 +106,7 @@ services:
       - ./data:/workspace/data
 
   jupyter:
+    image: fastfood-bigdata-jupyter:latest
     build:
       context: .
       dockerfile: Dockerfile.spark
@@ -113,9 +117,9 @@ services:
       - kafka
       - minio
     ports:
-      - "8888:8888"
-      - "4040:4040"
-    command: jupyter lab --ip=0.0.0.0 --port=8888 --no-browser --allow-root --NotebookApp.token=''
+      - "127.0.0.1:8888:8888"
+      - "127.0.0.1:4040:4040"
+    command: jupyter lab --ip=0.0.0.0 --port=8888 --no-browser --allow-root
     volumes:
       - ./src:/workspace/src
       - ./data:/workspace/data

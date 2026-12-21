@@ -1,4 +1,4 @@
-# Données générées et fichiers temporaires Big Data
+# Generated Big Data files
 data/*.jsonl
 data/*.parquet
 checkpoints/
@@ -6,14 +6,30 @@ spark-warehouse/
 metastore_db/
 derby.log
 
-# Python & Jupyter
+# Python and Jupyter
 __pycache__/
 *.py[cod]
 .ipynb_checkpoints/
 .venv/
 venv/
 
-# Système & IDE
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+
+# Logs and temporary files
+*.log
+tmp/
+temp/
+
+# IDE and system files
 .DS_Store
 Thumbs.db
 .vscode/
+.idea/
+
+# Local modernization tooling
+.github/modernize/
